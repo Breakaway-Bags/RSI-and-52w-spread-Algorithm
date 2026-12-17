@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# RSI + 52-week spread trading system — settings
+# Every value below is a placeholder default. Change them to your own choices.
+# ---------------------------------------------------------------------------
+
+# Symbols the algorithm scans and trades. Positions in any other symbol in
+# your brokerage account are ignored (never bought or sold by this system).
+watchlist: [AAPL, MSFT, NVDA, AMZN, GOOGL, META, JPM, XOM, JNJ, PG]
+
+# Compared against in backtests (buy-and-hold). Set to null to skip.
+benchmark: SPY
+
+data:
+  backtest_source: yfinance   # yfinance | alpaca | csv
+  live_source: alpaca         # alpaca | yfinance | csv
+  csv_dir: data               # for csv: one file per symbol, e.g. data/AAPL.csv
+  alpaca_feed: iex            # iex is free; sip needs a paid Alpaca data plan
+  history_start: "2015-01-01" # first date downloaded for backtests
+
+strategy:
+  rsi_period: 14
+  range_window: 252           # trading days in 52 weeks
+  range_source: high_low      # high_low (daily highs/lows) | close (closing prices)
+  rsi_buy_1: 40               # RSI below this: +1 Buy
+  rsi_buy_2: 25               # RSI below this: +2 Buy (instead of +1)
+  rsi_sell_1: 60              # RSI above this: +1 Sell
+  rsi_sell_2: 75              # RSI above this: +2 Sell (instead of +1)
+  range_buy: 0.25             # price below 25% of the 52-week range: +1 Buy
+  range_sell: 0.75            # price above 75% of the 52-week range: +1 Sell
+  min_buy_score: 1            # buy when the buy score reaches this
+  min_sell_score: 1           # sell when the sell score reaches this
+
+risk:
+  position_size_pct: 0.10     # each new position = 10% of account equity
+  max_positions: 5            # never hold more than this many watchlist symbols
+  stop_loss_pct: 0.10         # sell if close is 10% below entry price (0 = off)
+  max_daily_loss_pct: 0.03    # no new buys on a day the account fell 3%+
+
+backtest:
+  starting_cash: 100000
+  commission_per_trade: 0.0   # dollars per order
+  slippage_bps: 5             # 5 = 0.05% worse fill than the open price
+
+trading:
+  dry_run_cash: 100000        # pretend account size for dry runs with no broker keys
+  log_dir: logs
