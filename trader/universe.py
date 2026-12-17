@@ -13,7 +13,8 @@ import pandas as pd
 import requests
 
 WIKI_SP500 = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-WIKI_NDX = "https://en.wikipedia.org/wiki/Nasdaq-100"
+WIKI_NDX = "https://en.wikipedia.org/wiki/List_of_NASDAQ-100_companies"
+WIKI_NDX_OLD = "https://en.wikipedia.org/wiki/Nasdaq-100"  # held the table until late 2026
 SP500_CSV = "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv"
 HEADERS = {"User-Agent": "rsi52w-universe/1.0 (python-requests)"}
 
@@ -61,10 +62,14 @@ def fetch_sp500() -> pd.DataFrame:
 
 
 def fetch_nasdaq100() -> pd.DataFrame:
-    df = parse_ndx_html(_get(WIKI_NDX))
-    if df is None:
-        raise RuntimeError("Couldn't find the Nasdaq-100 table on Wikipedia.")
-    return df
+    for url in (WIKI_NDX, WIKI_NDX_OLD):
+        try:
+            df = parse_ndx_html(_get(url))
+        except requests.HTTPError:
+            continue
+        if df is not None:
+            return df
+    raise RuntimeError("Couldn't find the Nasdaq-100 member table on Wikipedia.")
 
 
 FETCHERS = {"SP500": fetch_sp500, "NASDAQ100": fetch_nasdaq100}

@@ -1,35 +1,37 @@
 symbol,name,indexes
 A,Agilent Technologies,SP500
-AAPL,Apple Inc.,SP500
+AAPL,Apple Inc.,SP500;NASDAQ100
 ABBV,AbbVie,SP500
-ABNB,Airbnb,SP500
+ABNB,Airbnb,SP500;NASDAQ100
 ABT,Abbott Laboratories,SP500
 ACGL,Arch Capital Group,SP500
 ACN,Accenture,SP500
-ADBE,Adobe Inc.,SP500
-ADI,Analog Devices,SP500
+ADBE,Adobe Inc.,SP500;NASDAQ100
+ADI,Analog Devices,SP500;NASDAQ100
 ADM,Archer Daniels Midland,SP500
-ADP,Automatic Data Processing,SP500
-ADSK,Autodesk,SP500
+ADP,Automatic Data Processing,SP500;NASDAQ100
+ADSK,Autodesk,SP500;NASDAQ100
 AEE,Ameren,SP500
-AEP,American Electric Power,SP500
+AEP,American Electric Power,SP500;NASDAQ100
 AFL,Aflac,SP500
 AIG,American International Group,SP500
 AIZ,Assurant,SP500
 AJG,Arthur J. Gallagher & Co.,SP500
 AKAM,Akamai Technologies,SP500
+ALAB,Astera Labs,NASDAQ100
 ALB,Albemarle Corporation,SP500
 ALGN,Align Technology,SP500
 ALL,Allstate,SP500
 ALLE,Allegion,SP500
-AMAT,Applied Materials,SP500
+ALNY,Alnylam Pharmaceuticals,NASDAQ100
+AMAT,Applied Materials,SP500;NASDAQ100
 AMCR,Amcor,SP500
-AMD,Advanced Micro Devices,SP500
+AMD,Advanced Micro Devices,SP500;NASDAQ100
 AME,Ametek,SP500
-AMGN,Amgen,SP500
+AMGN,Amgen,SP500;NASDAQ100
 AMP,Ameriprise Financial,SP500
 AMT,American Tower,SP500
-AMZN,Amazon,SP500
+AMZN,Amazon,SP500;NASDAQ100
 ANET,Arista Networks,SP500
 AON,Aon plc,SP500
 AOS,A. O. Smith,SP500
@@ -37,15 +39,17 @@ APA,APA Corporation,SP500
 APD,Air Products,SP500
 APH,Amphenol,SP500
 APO,Apollo Global Management,SP500
-APP,AppLovin,SP500
+APP,AppLovin,SP500;NASDAQ100
 APTV,Aptiv,SP500
 ARE,Alexandria Real Estate Equities,SP500
 ARES,Ares Management,SP500
+ARM,Arm Holdings,NASDAQ100
+ASML,ASML Holding,NASDAQ100
 ATO,Atmos Energy,SP500
-AVGO,Broadcom,SP500
+AVGO,Broadcom,SP500;NASDAQ100
 AVY,Avery Dennison,SP500
 AWK,American Water Works,SP500
-AXON,Axon Enterprise,SP500
+AXON,Axon Enterprise,SP500;NASDAQ100
 AXP,American Express,SP500
 AZO,AutoZone,SP500
 BA,Boeing,SP500
@@ -59,8 +63,8 @@ BEN,Franklin Resources,SP500
 BF.B,Brown–Forman,SP500
 BG,Bunge Global,SP500
 BIIB,Biogen,SP500
-BKNG,Booking Holdings,SP500
-BKR,Baker Hughes,SP500
+BKNG,Booking Holdings,SP500;NASDAQ100
+BKR,Baker Hughes,SP500;NASDAQ100
 BLK,BlackRock,SP500
 BMY,Bristol Myers Squibb,SP500
 BNY,BNY Mellon,SP500
@@ -78,11 +82,12 @@ CAT,Caterpillar Inc.,SP500
 CB,Chubb Limited,SP500
 CBOE,Cboe Global Markets,SP500
 CBRE,CBRE Group,SP500
+CCEP,Coca-Cola Europacific Partners,NASDAQ100
 CCI,Crown Castle,SP500
 CCL,Carnival Corporation,SP500
-CDNS,Cadence Design Systems,SP500
+CDNS,Cadence Design Systems,SP500;NASDAQ100
 CDW,CDW Corporation,SP500
-CEG,Constellation Energy,SP500
+CEG,Constellation Energy,SP500;NASDAQ100
 CF,CF Industries,SP500
 CFG,Citizens Financial Group,SP500
 CHD,Church & Dwight,SP500
@@ -93,7 +98,7 @@ CIEN,Ciena,SP500
 CINF,Cincinnati Financial,SP500
 CL,Colgate-Palmolive,SP500
 CLX,Clorox,SP500
-CMCSA,Comcast,SP500
+CMCSA,Comcast,SP500;NASDAQ100
 CME,CME Group,SP500
 CMG,Chipotle Mexican Grill,SP500
 CMI,Cummins,SP500
@@ -106,27 +111,28 @@ COIN,Coinbase,SP500
 COO,Cooper Companies (The),SP500
 COP,ConocoPhillips,SP500
 COR,Cencora,SP500
-COST,Costco,SP500
+COST,Costco,SP500;NASDAQ100
 CPAY,Corpay,SP500
-CPRT,Copart,SP500
+CPRT,Copart,SP500;NASDAQ100
 CPT,Camden Property Trust,SP500
 CRH,CRH plc,SP500
 CRL,Charles River Laboratories,SP500
 CRM,Salesforce,SP500
-CRWD,CrowdStrike,SP500
-CSCO,Cisco,SP500
+CRWD,CrowdStrike,SP500;NASDAQ100
+CRWV,CoreWeave,NASDAQ100
+CSCO,Cisco,SP500;NASDAQ100
 CSGP,CoStar Group,SP500
-CSX,CSX Corporation,SP500
-CTAS,Cintas,SP500
+CSX,CSX Corporation,SP500;NASDAQ100
+CTAS,Cintas,SP500;NASDAQ100
 CTSH,Cognizant,SP500
 CVNA,Carvana,SP500
 CVS,CVS Health,SP500
 CVX,Chevron Corporation,SP500
 D,Dominion Energy,SP500
 DAL,Delta Air Lines,SP500
-DASH,DoorDash,SP500
+DASH,DoorDash,SP500;NASDAQ100
 DD,DuPont,SP500
-DDOG,Datadog,SP500
+DDOG,Datadog,SP500;NASDAQ100
 DE,Deere & Company,SP500
 DECK,Deckers Brands,SP500
 DELL,Dell Technologies,SP500
@@ -146,7 +152,7 @@ DTE,DTE Energy,SP500
 DUK,Duke Energy,SP500
 DVA,DaVita,SP500
 DVN,Devon Energy,SP500
-DXCM,Dexcom,SP500
+DXCM,Dexcom,SP500;NASDAQ100
 EBAY,eBay Inc.,SP500
 ECHO,EchoStar,SP500
 ECL,Ecolab,SP500
@@ -168,19 +174,20 @@ ETN,Eaton Corporation,SP500
 ETR,Entergy,SP500
 EVRG,Evergy,SP500
 EW,Edwards Lifesciences,SP500
-EXC,Exelon,SP500
+EXC,Exelon,SP500;NASDAQ100
 EXE,Expand Energy,SP500
 EXPD,Expeditors International,SP500
 EXPE,Expedia Group,SP500
 EXR,Extra Space Storage,SP500
 F,Ford Motor Company,SP500
-FANG,Diamondback Energy,SP500
-FAST,Fastenal,SP500
+FANG,Diamondback Energy,SP500;NASDAQ100
+FAST,Fastenal,SP500;NASDAQ100
 FCX,Freeport-McMoRan,SP500
 FDS,FactSet,SP500
 FDX,FedEx,SP500
 FDXF,FedEx Freight,SP500
 FE,FirstEnergy,SP500
+FER,Ferrovial,NASDAQ100
 FERG,Ferguson Enterprises,SP500
 FFIV,"F5, Inc.",SP500
 FICO,Fair Isaac,SP500
@@ -193,22 +200,22 @@ FOX,Fox Corporation (Class B),SP500
 FOXA,Fox Corporation (Class A),SP500
 FRT,Federal Realty Investment Trust,SP500
 FSLR,First Solar,SP500
-FTNT,Fortinet,SP500
+FTNT,Fortinet,SP500;NASDAQ100
 FTV,Fortive,SP500
 GD,General Dynamics,SP500
 GDDY,GoDaddy,SP500
 GE,GE Aerospace,SP500
-GEHC,GE HealthCare,SP500
+GEHC,GE HealthCare,SP500;NASDAQ100
 GEN,Gen Digital,SP500
 GEV,GE Vernova,SP500
-GILD,Gilead Sciences,SP500
+GILD,Gilead Sciences,SP500;NASDAQ100
 GIS,General Mills,SP500
 GL,Globe Life,SP500
 GLW,Corning Inc.,SP500
 GM,General Motors,SP500
 GNRC,Generac,SP500
-GOOG,Alphabet Inc. (Class C),SP500
-GOOGL,Alphabet Inc. (Class A),SP500
+GOOG,Alphabet Inc. (Class C),SP500;NASDAQ100
+GOOGL,Alphabet Inc. (Class A),SP500;NASDAQ100
 GPC,Genuine Parts Company,SP500
 GPN,Global Payments,SP500
 GRMN,Garmin,SP500
@@ -222,8 +229,8 @@ HD,Home Depot (The),SP500
 HIG,Hartford (The),SP500
 HII,Huntington Ingalls Industries,SP500
 HLT,Hilton Worldwide,SP500
-HON,Honeywell Technologies,SP500
-HONA,Honeywell Aerospace,SP500
+HON,Honeywell Technologies,SP500;NASDAQ100
+HONA,Honeywell Aerospace,SP500;NASDAQ100
 HOOD,Robinhood Markets,SP500
 HPE,Hewlett Packard Enterprise,SP500
 HPQ,HP Inc.,SP500
@@ -237,19 +244,19 @@ HWM,Howmet Aerospace,SP500
 IBKR,Interactive Brokers,SP500
 IBM,IBM,SP500
 ICE,Intercontinental Exchange,SP500
-IDXX,Idexx Laboratories,SP500
+IDXX,Idexx Laboratories,SP500;NASDAQ100
 IEX,IDEX Corporation,SP500
 IFF,International Flavors & Fragrances,SP500
 ILMN,"Illumina, Inc.",SP500
 INCY,Incyte,SP500
-INTC,Intel,SP500
-INTU,Intuit,SP500
+INTC,Intel,SP500;NASDAQ100
+INTU,Intuit,SP500;NASDAQ100
 INVH,Invitation Homes,SP500
 IP,International Paper,SP500
 IQV,IQVIA,SP500
 IR,Ingersoll Rand,SP500
 IRM,Iron Mountain,SP500
-ISRG,Intuitive Surgical,SP500
+ISRG,Intuitive Surgical,SP500;NASDAQ100
 IT,Gartner,SP500
 ITW,Illinois Tool Works,SP500
 IVZ,Invesco,SP500
@@ -260,13 +267,13 @@ JCI,Johnson Controls,SP500
 JKHY,Jack Henry & Associates,SP500
 JNJ,Johnson & Johnson,SP500
 JPM,JPMorgan Chase,SP500
-KDP,Keurig Dr Pepper,SP500
+KDP,Keurig Dr Pepper,SP500;NASDAQ100
 KEY,KeyCorp,SP500
 KEYS,Keysight Technologies,SP500
 KHC,Kraft Heinz,SP500
 KIM,Kimco Realty,SP500
 KKR,KKR & Co.,SP500
-KLAC,KLA Corporation,SP500
+KLAC,KLA Corporation,SP500;NASDAQ100
 KMB,Kimberly-Clark,SP500
 KMI,Kinder Morgan,SP500
 KO,Coca-Cola Company (The),SP500
@@ -277,13 +284,13 @@ LEN,Lennar,SP500
 LH,Labcorp,SP500
 LHX,L3Harris,SP500
 LII,Lennox International,SP500
-LIN,Linde plc,SP500
-LITE,Lumentum,SP500
+LIN,Linde plc,SP500;NASDAQ100
+LITE,Lumentum,SP500;NASDAQ100
 LLY,Lilly (Eli),SP500
 LMT,Lockheed Martin,SP500
 LNT,Alliant Energy,SP500
 LOW,Lowe's,SP500
-LRCX,Lam Research,SP500
+LRCX,Lam Research,SP500;NASDAQ100
 LULU,Lululemon Athletica,SP500
 LUV,Southwest Airlines,SP500
 LVS,Las Vegas Sands,SP500
@@ -291,42 +298,45 @@ LYB,LyondellBasell,SP500
 LYV,Live Nation Entertainment,SP500
 MA,Mastercard,SP500
 MAA,Mid-America Apartment Communities,SP500
-MAR,Marriott International,SP500
+MAR,Marriott International,SP500;NASDAQ100
 MAS,Masco,SP500
 MCD,McDonald's,SP500
-MCHP,Microchip Technology,SP500
+MCHP,Microchip Technology,SP500;NASDAQ100
 MCK,McKesson,SP500
 MCO,Moody's Corporation,SP500
-MDLZ,Mondelez International,SP500
+MDLZ,Mondelez International,SP500;NASDAQ100
 MDT,Medtronic,SP500
+MELI,Mercado Libre,NASDAQ100
 MET,MetLife,SP500
-META,Meta Platforms,SP500
+META,Meta Platforms,SP500;NASDAQ100
 MGM,MGM Resorts,SP500
 MKC,McCormick & Company,SP500
 MLM,Martin Marietta Materials,SP500
 MMM,3M,SP500
-MNST,Monster Beverage,SP500
+MNST,Monster Beverage,SP500;NASDAQ100
 MO,Altria,SP500
 MOS,Mosaic Company (The),SP500
 MPC,Marathon Petroleum,SP500
-MPWR,Monolithic Power Systems,SP500
+MPWR,Monolithic Power Systems,SP500;NASDAQ100
 MRK,Merck & Co.,SP500
-MRNA,Moderna,SP500
+MRNA,Moderna,SP500;NASDAQ100
 MRSH,Marsh McLennan,SP500
-MRVL,Marvell Technology,SP500
+MRVL,Marvell Technology,SP500;NASDAQ100
 MS,Morgan Stanley,SP500
 MSCI,MSCI,SP500
-MSFT,Microsoft,SP500
+MSFT,Microsoft,SP500;NASDAQ100
 MSI,Motorola Solutions,SP500
+MSTR,MicroStrategy,NASDAQ100
 MTB,M&T Bank,SP500
 MTD,Mettler Toledo,SP500
-MU,Micron Technology,SP500
+MU,Micron Technology,SP500;NASDAQ100
+NBIS,Nebius Group,NASDAQ100
 NCLH,Norwegian Cruise Line Holdings,SP500
 NDAQ,"Nasdaq, Inc.",SP500
 NDSN,Nordson Corporation,SP500
 NEE,NextEra Energy,SP500
 NEM,Newmont,SP500
-NFLX,Netflix,SP500
+NFLX,Netflix,SP500;NASDAQ100
 NI,NiSource,SP500
 NKE,"Nike, Inc.",SP500
 NOC,Northrop Grumman,SP500
@@ -336,28 +346,29 @@ NSC,Norfolk Southern,SP500
 NTAP,NetApp,SP500
 NTRS,Northern Trust,SP500
 NUE,Nucor,SP500
-NVDA,Nvidia,SP500
+NVDA,Nvidia,SP500;NASDAQ100
 NVR,"NVR, Inc.",SP500
 NWS,News Corp (Class B),SP500
 NWSA,News Corp (Class A),SP500
-NXPI,NXP Semiconductors,SP500
+NXPI,NXP Semiconductors,SP500;NASDAQ100
 O,Realty Income,SP500
-ODFL,Old Dominion,SP500
+ODFL,Old Dominion,SP500;NASDAQ100
 OKE,Oneok,SP500
 OKTA,"Okta, Inc.",SP500
 OMC,Omnicom Group,SP500
 ON,ON Semiconductor,SP500
 ORCL,Oracle Corporation,SP500
-ORLY,O'Reilly Automotive,SP500
+ORLY,O'Reilly Automotive,SP500;NASDAQ100
 OTIS,Otis Worldwide,SP500
 OXY,Occidental Petroleum,SP500
 P,Everpure,SP500
-PANW,Palo Alto Networks,SP500
-PAYX,Paychex,SP500
-PCAR,Paccar,SP500
+PANW,Palo Alto Networks,SP500;NASDAQ100
+PAYX,Paychex,SP500;NASDAQ100
+PCAR,Paccar,SP500;NASDAQ100
 PCG,PG&E Corporation,SP500
+PDD,PDD Holdings,NASDAQ100
 PEG,Public Service Enterprise Group,SP500
-PEP,PepsiCo,SP500
+PEP,PepsiCo,SP500;NASDAQ100
 PFE,Pfizer,SP500
 PFG,Principal Financial Group,SP500
 PG,Procter & Gamble,SP500
@@ -366,7 +377,7 @@ PH,Parker Hannifin,SP500
 PHM,PulteGroup,SP500
 PKG,Packaging Corporation of America,SP500
 PLD,Prologis,SP500
-PLTR,Palantir Technologies,SP500
+PLTR,Palantir Technologies,SP500;NASDAQ100
 PM,Philip Morris International,SP500
 PNC,PNC Financial Services,SP500
 PNR,Pentair,SP500
@@ -379,28 +390,30 @@ PSA,Public Storage,SP500
 PSX,Phillips 66,SP500
 PTC,PTC Inc.,SP500
 PWR,Quanta Services,SP500
-PYPL,PayPal,SP500
+PYPL,PayPal,SP500;NASDAQ100
 Q,Qnity Electronics,SP500
-QCOM,Qualcomm,SP500
+QCOM,Qualcomm,SP500;NASDAQ100
 RCL,Royal Caribbean Group,SP500
 RDDT,Reddit,SP500
 REG,Regency Centers,SP500
-REGN,Regeneron Pharmaceuticals,SP500
+REGN,Regeneron Pharmaceuticals,SP500;NASDAQ100
 RF,Regions Financial Corporation,SP500
 RJF,Raymond James Financial,SP500
+RKLB,Rocket Lab,NASDAQ100
 RKT,Rocket Companies,SP500
 RL,Ralph Lauren Corporation,SP500
 RMD,ResMed,SP500
 ROK,Rockwell Automation,SP500
 ROL,"Rollins, Inc.",SP500
-ROP,Roper Technologies,SP500
-ROST,Ross Stores,SP500
+ROP,Roper Technologies,SP500;NASDAQ100
+ROST,Ross Stores,SP500;NASDAQ100
 RSG,Republic Services,SP500
 RTX,RTX Corporation,SP500
 RVTY,Revvity,SP500
 SBAC,SBA Communications,SP500
-SBUX,Starbucks,SP500
+SBUX,Starbucks,SP500;NASDAQ100
 SCHW,Charles Schwab Corporation,SP500
+SHOP,Shopify,NASDAQ100
 SHW,Sherwin-Williams,SP500
 SJM,J.M. Smucker Company (The),SP500
 SKYD,Skydance,SP500
@@ -408,17 +421,18 @@ SLB,Schlumberger,SP500
 SMCI,Supermicro,SP500
 SN,SharkNinja,SP500
 SNA,Snap-on,SP500
-SNDK,Sandisk,SP500
-SNPS,Synopsys,SP500
+SNDK,Sandisk,SP500;NASDAQ100
+SNPS,Synopsys,SP500;NASDAQ100
 SO,Southern Company,SP500
 SOLV,Solventum,SP500
+SPCX,SpaceX,NASDAQ100
 SPG,Simon Property Group,SP500
 SPGI,S&P Global,SP500
 SRE,Sempra,SP500
 STE,Steris,SP500
 STLD,Steel Dynamics,SP500
 STT,State Street Corporation,SP500
-STX,Seagate Technology,SP500
+STX,Seagate Technology,SP500;NASDAQ100
 STZ,Constellation Brands,SP500
 SW,Smurfit Westrock,SP500
 SWK,Stanley Black & Decker,SP500
@@ -430,26 +444,27 @@ T,AT&T,SP500
 TDG,TransDigm Group,SP500
 TDY,Teledyne Technologies,SP500
 TEL,TE Connectivity,SP500
-TER,Teradyne,SP500
+TER,Teradyne,SP500;NASDAQ100
 TFC,Truist Financial,SP500
 TGT,Target Corporation,SP500
 TJX,TJX Companies,SP500
 TKO,TKO Group Holdings,SP500
 TMO,Thermo Fisher Scientific,SP500
-TMUS,T-Mobile US,SP500
+TMUS,T-Mobile US,SP500;NASDAQ100
 TPL,Texas Pacific Land Corporation,SP500
 TPR,"Tapestry, Inc.",SP500
 TRGP,Targa Resources,SP500
+TRI,Thomson Reuters,NASDAQ100
 TRMB,Trimble Inc.,SP500
 TROW,T. Rowe Price,SP500
 TRV,Travelers Companies (The),SP500
 TSCO,Tractor Supply,SP500
-TSLA,"Tesla, Inc.",SP500
+TSLA,"Tesla, Inc.",SP500;NASDAQ100
 TSN,Tyson Foods,SP500
 TT,Trane Technologies,SP500
-TTWO,Take-Two Interactive,SP500
+TTWO,Take-Two Interactive,SP500;NASDAQ100
 TWLO,Twilio,SP500
-TXN,Texas Instruments,SP500
+TXN,Texas Instruments,SP500;NASDAQ100
 TXT,Textron,SP500
 TYL,Tyler Technologies,SP500
 UAL,United Airlines Holdings,SP500
@@ -472,7 +487,7 @@ VMRK,Vivmark Residential,SP500
 VRSK,Verisk Analytics,SP500
 VRSN,Verisign,SP500
 VRT,Vertiv,SP500
-VRTX,Vertex Pharmaceuticals,SP500
+VRTX,Vertex Pharmaceuticals,SP500;NASDAQ100
 VST,Vistra Corp.,SP500
 VTR,Ventas,SP500
 VTRS,Viatris,SP500
@@ -480,21 +495,21 @@ VYLR,Vylor,SP500
 VZ,Verizon,SP500
 WAB,Wabtec,SP500
 WAT,Waters Corporation,SP500
-WDAY,"Workday, Inc.",SP500
-WDC,Western Digital,SP500
+WDAY,"Workday, Inc.",SP500;NASDAQ100
+WDC,Western Digital,SP500;NASDAQ100
 WEC,WEC Energy Group,SP500
 WELL,Welltower,SP500
 WFC,Wells Fargo,SP500
 WM,Waste Management,SP500
 WMB,Williams Companies,SP500
-WMT,Walmart,SP500
+WMT,Walmart,SP500;NASDAQ100
 WRB,W. R. Berkley Corporation,SP500
 WSM,"Williams-Sonoma, Inc.",SP500
 WST,West Pharmaceutical Services,SP500
 WTW,Willis Towers Watson,SP500
 WY,Weyerhaeuser,SP500
 WYNN,Wynn Resorts,SP500
-XEL,Xcel Energy,SP500
+XEL,Xcel Energy,SP500;NASDAQ100
 XOM,ExxonMobil,SP500
 XYL,Xylem Inc.,SP500
 XYZ,"Block, Inc.",SP500
