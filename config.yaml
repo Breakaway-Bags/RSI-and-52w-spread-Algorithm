@@ -36,8 +36,8 @@ risk:
   position_size_pct: 0.01     # each new position = 1% of account value
   max_positions: 100          # 100 x 1% = fully invested, no leverage
   allow_short: true           # SELL signal on a stock you don't hold -> sell it short
-  stop_loss_pct: 0.10         # exit when the price moves 10% against the position
-  reward_risk_ratio: 1.5      # take profit at 1.5 x the stop distance (10% stop -> 15% target)
+  stop_loss_pct: 0.05         # exit when the price moves 5% against the position
+  reward_risk_ratio: 1.5      # take profit at 1.5 x the stop distance (5% stop -> 7.5% target)
   max_daily_loss_pct: 0.03    # no new positions on a day the account fell 3%+
 
 backtest:

@@ -28,9 +28,9 @@ Every threshold is in [`config.yaml`](config.yaml).
 Once a day, after the US market closes:
 1. Download daily prices for the watchlist and compute signals.
 2. **Close positions:**
-   - Long: on a SELL signal, at the **stop-loss** (price down `stop_loss_pct`, default 10%),
-     or at the **take-profit** (price up 1.5 × the stop distance = 15%).
-   - Short: the mirror image: on a BUY signal, price up 10% (stop) or down 15% (target).
+   - Long: on a SELL signal, at the **stop-loss** (price down `stop_loss_pct` = 5%),
+     or at the **take-profit** (price up 1.5 × the stop distance = 7.5%).
+   - Short: the mirror image: on a BUY signal, price up 5% (stop) or down 7.5% (target).
 3. If the account fell more than `max_daily_loss_pct` today, open nothing new.
 4. **Open positions:** BUY signal → buy (long); SELL signal → sell short (if `allow_short`
    and Alpaca can borrow the shares). Strongest score first, then most extreme RSI,
@@ -72,8 +72,8 @@ for backtests), `alpaca` (default for trading; needs keys), `csv` (files like
 
 ### 1. Check the settings in `config.yaml`
 - Already set from your choices: S&P 500 + Nasdaq-100 + SPY/QQQ, short selling on,
-  1% per position, take-profit at 1.5 × the stop distance.
-- **Still to decide: the stop distance** (`stop_loss_pct`, 10% for now). `optimize` compares 5% and 10%.
+  1% per position, 5% stop-loss with a 7.5% take-profit (1.5:1).
+- Stop-loss 5% (`stop_loss_pct`), so the take-profit is 7.5%. `optimize` also tests a 10% stop for comparison.
 - `strategy`: thresholds, and `min_buy_score` / `min_sell_score` (raise to 2 for fewer, stronger signals).
 - **Account size:** with 1% positions and whole shares, a $10,000 account has $100 per position
   and can't buy any stock priced above $100. About $50,000+ is needed to trade most of the list.
