@@ -25,6 +25,7 @@ class Account:
     cash: float
     buying_power: float
     blocked: bool = False
+    shorting_enabled: bool = True
 
 
 class AlpacaBroker:
@@ -59,15 +60,23 @@ class AlpacaBroker:
             cash=float(a["cash"]),
             buying_power=float(a["buying_power"]),
             blocked=bool(a.get("trading_blocked") or a.get("account_blocked")),
+            shorting_enabled=bool(a.get("shorting_enabled", False)),
         )
 
     def positions(self) -> dict[str, Position]:
         out = {}
         for p in self._req("GET", "/v2/positions") or []:
-            qty = float(p["qty"])
-            if qty > 0:  # long-only system: short positions are ignored
+            qty = abs(float(p["qty"]))
+            if p.get("side") == "short" or float(p["qty"]) < 0:
+                qty = -qty
+            if qty != 0:
                 out[p["symbol"]] = Position(qty, float(p["avg_entry_price"]))
         return out
+
+    def shortable_symbols(self) -> set[str]:
+        """Symbols Alpaca will let you short right now (shortable and easy to borrow)."""
+        assets = self._req("GET", "/v2/assets", params={"status": "active", "asset_class": "us_equity"})
+        return {a["symbol"] for a in assets or [] if a.get("shortable") and a.get("easy_to_borrow")}
 
     def open_order_symbols(self) -> set[str]:
         return {o["symbol"] for o in self._req("GET", "/v2/orders", params={"status": "open"}) or []}
@@ -106,6 +115,9 @@ class DryRunBroker:
     def open_order_symbols(self):
         return self.inner.open_order_symbols()
 
+    def shortable_symbols(self):
+        return self.inner.shortable_symbols()
+
     def submit(self, order: Order, client_order_id: str) -> dict:
         return {"status": "dry_run"}
 
@@ -114,6 +126,7 @@ class OfflineBroker:
     """No broker at all: an empty pretend account."""
 
     live = False
+    shorting_enabled = True
 
     def __init__(self, cash: float):
         self.cash = cash
@@ -126,6 +139,9 @@ class OfflineBroker:
 
     def open_order_symbols(self):
         return set()
+
+    def shortable_symbols(self):
+        return None  # unknown without a broker: assume all
 
     def submit(self, order: Order, client_order_id: str) -> dict:
         return {"status": "dry_run"}

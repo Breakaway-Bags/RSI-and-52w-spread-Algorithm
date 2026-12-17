@@ -35,9 +35,11 @@ class StrategyParams:
 
 @dataclass
 class RiskParams:
-    position_size_pct: float = 0.10
-    max_positions: int = 5
+    position_size_pct: float = 0.01
+    max_positions: int = 100
+    allow_short: bool = True
     stop_loss_pct: float = 0.10
+    reward_risk_ratio: float = 1.5   # take-profit distance = stop distance x this (0 = off)
     max_daily_loss_pct: float = 0.03
 
     def __post_init__(self) -> None:
@@ -45,12 +47,17 @@ class RiskParams:
             raise ValueError("position_size_pct must be between 0 and 1")
         if self.max_positions < 1:
             raise ValueError("max_positions must be at least 1")
+        if self.stop_loss_pct < 0 or self.reward_risk_ratio < 0:
+            raise ValueError("stop_loss_pct and reward_risk_ratio can't be negative")
+        if self.position_size_pct * self.max_positions > 1.0001:
+            raise ValueError("position_size_pct x max_positions is over 100%: that would need leverage")
 
 
 @dataclass
 class Costs:
     commission_per_trade: float = 0.0
     slippage_bps: float = 5.0
+    short_borrow_fee_pct: float = 0.0  # yearly fee on the value of short positions
 
 
 @dataclass
@@ -87,9 +94,7 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         "history_start": "2015-01-01",
         **(raw.get("data") or {}),
     }
-    watchlist = [str(s).upper() for s in raw.get("watchlist") or []]
-    if not watchlist:
-        raise ValueError("config.yaml: watchlist is empty")
+    watchlist = resolve_watchlist(raw, Path(path).parent)
     return Config(
         watchlist=watchlist,
         benchmark=(str(raw["benchmark"]).upper() if raw.get("benchmark") else None),
@@ -99,11 +104,33 @@ def load_config(path: str | Path = "config.yaml") -> Config:
         costs=Costs(
             commission_per_trade=float(bt.get("commission_per_trade", 0.0)),
             slippage_bps=float(bt.get("slippage_bps", 5.0)),
+            short_borrow_fee_pct=float(bt.get("short_borrow_fee_pct", 0.0)),
         ),
         starting_cash=float(bt.get("starting_cash", 100_000)),
         dry_run_cash=float(tr.get("dry_run_cash", 100_000)),
         log_dir=str(tr.get("log_dir", "logs")),
     )
+
+
+def resolve_watchlist(raw: dict, base: Path = Path(".")) -> list[str]:
+    """watchlist is either a list of symbols or the name of a universe CSV file
+    (column `symbol`), plus extra_symbols, minus exclude_symbols."""
+    wl = raw.get("watchlist")
+    if isinstance(wl, str):
+        f = Path(wl) if Path(wl).is_absolute() else base / wl
+        if not f.exists():
+            raise SystemExit(f"Watchlist file {f} not found: run `python main.py update-universe`.")
+        import csv
+        with f.open() as fh:
+            symbols = [r["symbol"] for r in csv.DictReader(fh)]
+    else:
+        symbols = list(wl or [])
+    symbols += list(raw.get("extra_symbols") or [])
+    exclude = {str(s).upper() for s in raw.get("exclude_symbols") or []}
+    out = [s for s in dict.fromkeys(str(s).strip().upper() for s in symbols) if s and s not in exclude]
+    if not out:
+        raise ValueError("config.yaml: the watchlist is empty")
+    return out
 
 
 def load_dotenv(path: str | Path = ".env") -> None:

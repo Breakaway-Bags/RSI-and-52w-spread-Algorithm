@@ -85,23 +85,36 @@ def run_trading(cfg: Config, mode: str = "dry_run", force: bool = False,
     if acct.blocked:
         report["messages"].append("Broker account is blocked from trading: no orders.")
         return _finish(cfg, report)
-    positions = {s: p for s, p in broker.positions().items() if s in cfg.watchlist}
+    all_positions = broker.positions()
+    positions = {s: p for s, p in all_positions.items() if s in cfg.watchlist}
     open_syms = broker.open_order_symbols()
     report["positions"] = {s: {"qty": p.qty, "entry_price": p.entry_price} for s, p in positions.items()}
 
-    # 5. Plan
+    # 5. Plan. No leverage: new positions may use equity minus what is already invested
+    # (longs and shorts both count), and never more than the broker's buying power.
+    gross = sum(abs(p.qty) * float(snapshot.get(s, {}).get("Close", p.entry_price))
+                for s, p in all_positions.items())
+    available = max(0.0, min(acct.equity - gross, acct.buying_power))
+    report["available_for_new_positions"] = round(available, 2)
+    shortable = None
+    if cfg.risk.allow_short:
+        if not acct.shorting_enabled:
+            report["messages"].append("Short selling is off on this account (Alpaca needs a margin "
+                                      "account with $2,000+ equity): short signals skipped.")
+            shortable = set()
+        else:
+            shortable = broker.shortable_symbols()
     day_ret = acct.equity / acct.last_equity - 1 if acct.last_equity > 0 else None
-    cash = max(0.0, min(acct.cash, acct.buying_power))
-    orders, msgs = plan_orders(snapshot, positions, acct.equity, cash, cfg.risk, day_ret,
-                               blocked=frozenset(open_syms))
+    orders, msgs = plan_orders(snapshot, positions, acct.equity, available, cfg.risk, day_ret,
+                               blocked=frozenset(open_syms), shortable=shortable)
     report["messages"].extend(msgs)
 
     # 6. Submit
     for o in orders:
-        coid = f"rsi52w-{last_date:%Y%m%d}-{o.symbol}-{o.side}"
+        coid = f"rsi52w-{last_date:%Y%m%d}-{o.symbol}-{o.action}"
         result = broker.submit(o, coid)
         report["orders"].append({
-            "symbol": o.symbol, "side": o.side, "qty": o.qty, "reason": o.reason,
+            "symbol": o.symbol, "action": o.action, "side": o.side, "qty": o.qty, "reason": o.reason,
             "ref_price": o.price, "score": o.score, **result,
         })
     return _finish(cfg, report)
@@ -117,7 +130,7 @@ def _finish(cfg: Config, report: dict) -> dict:
         path = log_dir / "orders.csv"
         new = not path.exists()
         with path.open("a", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=["run_date", "mode", "symbol", "side", "qty", "reason",
+            w = csv.DictWriter(f, fieldnames=["run_date", "mode", "symbol", "action", "side", "qty", "reason",
                                               "ref_price", "score", "status", "id", "error"],
                                extrasaction="ignore")
             if new:
@@ -130,7 +143,7 @@ def _finish(cfg: Config, report: dict) -> dict:
         a = report["account"]
         lines.append(f"Equity: ${a['equity']:,.2f}   Cash: ${a['cash']:,.2f}")
     for o in report["orders"]:
-        lines.append(f"{o['side'].upper():4} {o['qty']:>6} {o['symbol']:<6} ~${o['ref_price']:,.2f} "
+        lines.append(f"{o['action'].upper().replace('_', ' '):11} {o['qty']:>6} {o['symbol']:<6} ~${o['ref_price']:,.2f} "
                      f"({o['reason']}, score {o['score']}) -> {o['status']}"
                      + (f": {o['error']}" if o.get("error") else ""))
     if not report["orders"]:

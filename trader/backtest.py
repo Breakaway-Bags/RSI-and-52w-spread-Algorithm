@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import itertools
 import math
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 
 import numpy as np
 import pandas as pd
 
 from .config import Costs, RiskParams, StrategyParams
-from .portfolio import Position, plan_orders
+from .portfolio import CLOSE_LONG, CLOSE_SHORT, OPEN_LONG, Position, plan_orders
 from .strategy import generate_signals
 
 
@@ -25,6 +25,13 @@ class BacktestResult:
     trades: pd.DataFrame
     open_positions: dict
     metrics: dict
+
+
+def _win(trades: pd.DataFrame, direction: str) -> float:
+    if not len(trades) or "direction" not in trades:
+        return float("nan")
+    t = trades[trades["direction"] == direction]
+    return float((t["pnl"] > 0).mean()) if len(t) else float("nan")
 
 
 def compute_metrics(equity: pd.Series, trades: pd.DataFrame, invested: pd.Series) -> dict:
@@ -48,8 +55,13 @@ def compute_metrics(equity: pd.Series, trades: pd.DataFrame, invested: pd.Series
         "win_rate": float((closed["pnl"] > 0).mean()) if len(closed) else float("nan"),
         "avg_trade_return": float(closed["return"].mean()) if len(closed) else float("nan"),
         "avg_days_held": float(closed["days_held"].mean()) if len(closed) else float("nan"),
+        "long_trades": int((closed.get("direction") == "long").sum()) if len(closed) else 0,
+        "short_trades": int((closed.get("direction") == "short").sum()) if len(closed) else 0,
+        "long_win_rate": _win(closed, "long"),
+        "short_win_rate": _win(closed, "short"),
         "stop_loss_exits": int((closed.get("reason") == "stop_loss").sum()) if len(closed) else 0,
-        "exposure": float((invested / equity).mean()),  # avg share of equity in stocks
+        "take_profit_exits": int((closed.get("reason") == "take_profit").sum()) if len(closed) else 0,
+        "exposure": float((invested / equity).mean()),  # avg gross positions / equity
     }
 
 
@@ -87,37 +99,53 @@ def run_backtest(
     trades, eq_rows, inv_rows = [], [], []
     prev_equity = None
 
+    fee_daily = costs.short_borrow_fee_pct / 252
     for d in dates:
-        # 1. Fill yesterday's orders at today's open (sells first, freeing cash)
+        # 1. Fill yesterday's orders at today's open (exits first, freeing money)
         carry = []
-        for o in sorted(pending, key=lambda o: o.side != "sell"):
+        for o in sorted(pending, key=lambda o: o.opens):
             bar = rows[o.symbol].get(d)
             if bar is None:
                 carry.append(o)
                 continue
             px = bar.get("Open")
             px = bar["Close"] if px is None or (isinstance(px, float) and math.isnan(px)) else px
-            if o.side == "sell":
+            if o.action in (CLOSE_LONG, CLOSE_SHORT):
                 pos = positions.pop(o.symbol, None)
                 if pos is None:
                     continue
-                fill = px * (1 - slip)
-                proceeds = pos.qty * fill - comm
-                cash += proceeds
+                q = abs(pos.qty)
+                if pos.is_short:      # buy back: pay the price
+                    fill = px * (1 + slip)
+                    paid = q * fill + comm
+                    cash -= paid
+                    pnl = pos.cost - paid
+                else:                 # sell: receive the price
+                    fill = px * (1 - slip)
+                    received = q * fill - comm
+                    cash += received
+                    pnl = received - pos.cost
                 trades.append({
-                    "symbol": o.symbol, "entry_date": pos.entry_date, "exit_date": d,
-                    "qty": pos.qty, "entry_price": pos.entry_price, "exit_price": fill,
-                    "pnl": proceeds - pos.cost, "return": proceeds / pos.cost - 1,
-                    "days_held": (d - pos.entry_date).days, "reason": o.reason,
+                    "symbol": o.symbol, "direction": "short" if pos.is_short else "long",
+                    "entry_date": pos.entry_date, "exit_date": d, "qty": q,
+                    "entry_price": pos.entry_price, "exit_price": fill, "pnl": pnl,
+                    "return": pnl / (q * pos.entry_price), "days_held": (d - pos.entry_date).days,
+                    "reason": o.reason,
                 })
-            else:
-                fill = px * (1 + slip)
-                qty = min(o.qty, int(math.floor((cash - comm) / fill)))
-                if qty < 1 or o.symbol in positions:
-                    continue
-                cost = qty * fill + comm
-                cash -= cost
-                positions[o.symbol] = Position(qty, fill, d, cost)
+            elif o.symbol not in positions:
+                if o.action == OPEN_LONG:
+                    fill = px * (1 + slip)
+                    qty = min(o.qty, int(math.floor(max(0.0, cash - comm) / fill)))
+                    if qty < 1:
+                        continue
+                    cost = qty * fill + comm
+                    cash -= cost
+                    positions[o.symbol] = Position(qty, fill, d, cost)
+                else:                 # OPEN_SHORT: sell borrowed shares, receive cash
+                    fill = px * (1 - slip)
+                    received = o.qty * fill - comm
+                    cash += received
+                    positions[o.symbol] = Position(-o.qty, fill, d, received)
         pending = carry
 
         # 2. Mark to market at today's close
@@ -127,15 +155,18 @@ def run_backtest(
             if bar is not None:
                 last_close[s] = bar["Close"]
                 snapshot[s] = bar
-        invested = sum(p.qty * last_close.get(s, p.entry_price) for s, p in positions.items())
-        equity = cash + invested
+        values = {s: p.qty * last_close.get(s, p.entry_price) for s, p in positions.items()}
+        short_value = -sum(v for v in values.values() if v < 0)
+        cash -= short_value * fee_daily
+        equity = cash + sum(values.values())
+        gross = sum(abs(v) for v in values.values())
         eq_rows.append((d, equity))
-        inv_rows.append((d, invested))
+        inv_rows.append((d, gross))
         day_ret = equity / prev_equity - 1 if prev_equity else None
         prev_equity = equity
 
-        # 3. Decide tomorrow's orders using today's close
-        new_orders, _ = plan_orders(snapshot, positions, equity, cash, rp, day_ret,
+        # 3. Decide tomorrow's orders using today's close (no leverage: gross <= equity)
+        new_orders, _ = plan_orders(snapshot, positions, equity, equity - gross, rp, day_ret,
                                     blocked=frozenset(o.symbol for o in pending))
         pending.extend(new_orders)
 
@@ -152,9 +183,10 @@ def buy_and_hold(df: pd.DataFrame, start, end=None) -> float:
 
 
 DEFAULT_GRID = {
-    "rsi_buy_1": [30, 35, 40],
-    "rsi_sell_1": [60, 65, 70],
+    "rsi_buy_1": [35, 40],
+    "rsi_sell_1": [60, 65],
     "min_score": [1, 2],
+    "stop_loss_pct": [0.05, 0.10],
 }
 
 
@@ -175,18 +207,24 @@ def optimize(
     split = pd.Timestamp(split_date)
     keys = list(grid)
     results = []
+    risk_keys = {f.name for f in fields(RiskParams)}
+    sig_cache: dict = {}
     for combo in itertools.product(*(grid[k] for k in keys)):
         kw = dict(zip(keys, combo))
         ms = kw.pop("min_score", None)
         if ms is not None:
             kw["min_buy_score"] = kw["min_sell_score"] = ms
+        risk_kw = {k: kw.pop(k) for k in list(kw) if k in risk_keys}
         try:
-            sp = replace(base, **kw)
+            sp, rp2 = replace(base, **kw), replace(rp, **risk_kw)
         except ValueError:
             continue  # invalid threshold combination
-        sigs = {s: generate_signals(df, sp) for s, df in data.items() if len(df)}
-        train = run_backtest(data, sp, rp, costs, starting_cash, end=split - pd.Timedelta(days=1), signals=sigs)
-        test = run_backtest(data, sp, rp, costs, starting_cash, start=split, signals=sigs)
+        cache_key = tuple(sorted(kw.items()))
+        if cache_key not in sig_cache:  # signals don't depend on risk settings
+            sig_cache = {cache_key: {s: generate_signals(df, sp) for s, df in data.items() if len(df)}}
+        sigs = sig_cache[cache_key]
+        train = run_backtest(data, sp, rp2, costs, starting_cash, end=split - pd.Timedelta(days=1), signals=sigs)
+        test = run_backtest(data, sp, rp2, costs, starting_cash, start=split, signals=sigs)
         row = dict(zip(keys, combo))
         for tag, res in (("train", train), ("test", test)):
             m = res.metrics

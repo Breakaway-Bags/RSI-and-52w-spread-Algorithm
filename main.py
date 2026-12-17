@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """RSI + 52-week spread trading system — command line.
 
+  python main.py update-universe                 refresh universe.csv (S&P 500 + Nasdaq-100)
   python main.py signals                         today's signals for the watchlist
   python main.py backtest [--start] [--end]      test the rules on history
   python main.py optimize --split 2022-01-01     tune on data before the split, check after
@@ -23,6 +24,10 @@ from trader.live import MODES, run_trading
 from trader.strategy import generate_signals
 
 
+def _rate(x):
+    return "n/a" if x is None or pd.isna(x) else f"{x:.0%}"
+
+
 def _pct(x):
     return "n/a" if x is None or pd.isna(x) else f"{x:+.1%}"
 
@@ -30,16 +35,24 @@ def _pct(x):
 def cmd_signals(cfg, args):
     source = args.source or cfg.data["live_source"]
     prices = load_prices(source, cfg.watchlist, date.today() - timedelta(days=730), data_cfg=cfg.data)
-    rows = []
+    rows, missing = [], []
     for sym in cfg.watchlist:
         if sym not in prices:
-            rows.append({"Symbol": sym, "Signal": "NO DATA"})
+            missing.append(sym)
             continue
         r = generate_signals(prices[sym], cfg.strategy).iloc[-1]
         rows.append({"Symbol": sym, "Date": r.name.date(), "Close": round(r.Close, 2),
                      "RSI": round(r.RSI, 1), "Range%": f"{r.RangePct:.0%}",
                      "Buy": r.BuyScore, "Sell": r.SellScore, "Signal": r.Signal})
-    print(pd.DataFrame(rows).to_string(index=False))
+    df = pd.DataFrame(rows)
+    print(f"{len(df)} symbols: " + ", ".join(f"{k} {v}" for k, v in df["Signal"].value_counts().items()))
+    shown = df if args.all else df[df["Signal"].isin(["BUY", "SELL"])]
+    strength = shown[["Buy", "Sell"]].max(axis=1)
+    extreme = (shown["RSI"] - 50).abs()
+    shown = shown.assign(_s=-strength, _e=-extreme).sort_values(["Signal", "_s", "_e"])
+    print(shown.drop(columns=["_s", "_e"]).to_string(index=False))
+    if missing:
+        print(f"No data for {len(missing)}: {', '.join(missing)}")
 
 
 def _load_history(cfg, args, extra=()):
@@ -60,7 +73,11 @@ def cmd_backtest(cfg, args):
     print(f"Max drawdown    : {_pct(m['max_drawdown'])}   Sharpe: {m['sharpe']:.2f}")
     print(f"Trades          : {m['trades']}   Win rate: {m['win_rate']:.0%}   "
           f"Avg trade: {_pct(m['avg_trade_return'])}   Avg days held: {m['avg_days_held']:.0f}")
-    print(f"Stop-loss exits : {m['stop_loss_exits']}   Avg % invested: {m['exposure']:.0%}")
+    print(f"  Long          : {m['long_trades']} trades, win rate {_rate(m['long_win_rate'])}")
+    print(f"  Short         : {m['short_trades']} trades, win rate {_rate(m['short_win_rate'])}")
+    print(f"Exits           : {m['stop_loss_exits']} stop-loss, {m['take_profit_exits']} take-profit, "
+          f"{m['trades'] - m['stop_loss_exits'] - m['take_profit_exits']} signal")
+    print(f"Avg % invested  : {m['exposure']:.0%} (longs + shorts)")
     ew = [buy_and_hold(df, m["start"], m["end"]) for df in data.values()]
     print(f"Buy & hold, equal weight watchlist: {_pct(sum(ew) / len(ew))}")
     if bench is not None:
@@ -69,7 +86,8 @@ def cmd_backtest(cfg, args):
         res.trades.to_csv(args.save_trades, index=False)
         print(f"Trades saved to {args.save_trades}")
     if res.open_positions:
-        print("Still open at end: " + ", ".join(sorted(res.open_positions)))
+        longs = sum(1 for p in res.open_positions.values() if not p.is_short)
+        print(f"Still open at end: {longs} long, {len(res.open_positions) - longs} short")
 
 
 def cmd_optimize(cfg, args):
@@ -79,7 +97,9 @@ def cmd_optimize(cfg, args):
     with pd.option_context("display.width", 200, "display.max_columns", 50):
         fmt = table.copy()
         for c in fmt.columns:
-            if c.endswith(("_return", "_cagr", "_max_dd")):
+            if c == "stop_loss_pct":
+                fmt[c] = fmt[c].map(lambda v: f"{v:.0%}")
+            elif c.endswith(("_return", "_cagr", "_max_dd")):
                 fmt[c] = fmt[c].map(_pct)
             elif c.endswith("_sharpe"):
                 fmt[c] = fmt[c].map(lambda v: f"{v:.2f}")
@@ -87,6 +107,11 @@ def cmd_optimize(cfg, args):
         print(fmt.to_string(index=False))
     print("\nPick settings by TRAIN results only, then check TEST holds up. Copy the chosen"
           "\nvalues into config.yaml (min_score sets both min_buy_score and min_sell_score).")
+
+
+def cmd_update_universe(args):
+    from trader.universe import update_universe
+    update_universe(args.out)
 
 
 def cmd_trade(cfg, args):
@@ -103,7 +128,10 @@ def main(argv=None):
     p.add_argument("--source", choices=["demo", "yfinance", "alpaca", "csv"],
                    help="override the price data source")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("signals", help="today's signals for the watchlist")
+    sg = sub.add_parser("signals", help="today's BUY/SELL signals for the watchlist")
+    sg.add_argument("--all", action="store_true", help="also list HOLD and WAIT symbols")
+    u = sub.add_parser("update-universe", help="download current S&P 500 + Nasdaq-100 members")
+    u.add_argument("--out", default="universe.csv")
     b = sub.add_parser("backtest", help="test the rules on history")
     b.add_argument("--start")
     b.add_argument("--end")
@@ -116,6 +144,8 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     load_dotenv()
+    if args.cmd == "update-universe":
+        return cmd_update_universe(args)
     cfg = load_config(args.config)
     {"signals": cmd_signals, "backtest": cmd_backtest,
      "optimize": cmd_optimize, "trade": cmd_trade}[args.cmd](cfg, args)

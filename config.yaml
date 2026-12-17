@@ -1,11 +1,13 @@
 # ---------------------------------------------------------------------------
 # RSI + 52-week spread trading system — settings
-# Every value below is a placeholder default. Change them to your own choices.
 # ---------------------------------------------------------------------------
 
-# Symbols the algorithm scans and trades. Positions in any other symbol in
-# your brokerage account are ignored (never bought or sold by this system).
-watchlist: [AAPL, MSFT, NVDA, AMZN, GOOGL, META, JPM, XOM, JNJ, PG]
+# What it scans: S&P 500 + Nasdaq-100 members (about 515 stocks), from
+# universe.csv. Refresh with `python main.py update-universe` (a GitHub Actions
+# workflow also refreshes it monthly). You can use a list instead: [AAPL, MSFT]
+watchlist: universe.csv
+extra_symbols: [SPY, QQQ]   # ETFs to scan as well (S&P 500 and Nasdaq-100 index funds)
+exclude_symbols: []         # symbols never to trade
 
 # Compared against in backtests (buy-and-hold). Set to null to skip.
 benchmark: SPY
@@ -27,19 +29,22 @@ strategy:
   rsi_sell_2: 75              # RSI above this: +2 Sell (instead of +1)
   range_buy: 0.25             # price below 25% of the 52-week range: +1 Buy
   range_sell: 0.75            # price above 75% of the 52-week range: +1 Sell
-  min_buy_score: 1            # buy when the buy score reaches this
-  min_sell_score: 1           # sell when the sell score reaches this
+  min_buy_score: 1            # act on a buy when the buy score reaches this
+  min_sell_score: 1           # act on a sell when the sell score reaches this
 
 risk:
-  position_size_pct: 0.10     # each new position = 10% of account equity
-  max_positions: 5            # never hold more than this many watchlist symbols
-  stop_loss_pct: 0.10         # sell if close is 10% below entry price (0 = off)
-  max_daily_loss_pct: 0.03    # no new buys on a day the account fell 3%+
+  position_size_pct: 0.01     # each new position = 1% of account value
+  max_positions: 100          # 100 x 1% = fully invested, no leverage
+  allow_short: true           # SELL signal on a stock you don't hold -> sell it short
+  stop_loss_pct: 0.10         # exit when the price moves 10% against the position
+  reward_risk_ratio: 1.5      # take profit at 1.5 x the stop distance (10% stop -> 15% target)
+  max_daily_loss_pct: 0.03    # no new positions on a day the account fell 3%+
 
 backtest:
   starting_cash: 100000
   commission_per_trade: 0.0   # dollars per order
   slippage_bps: 5             # 5 = 0.05% worse fill than the open price
+  short_borrow_fee_pct: 0.005 # yearly cost of borrowing shares to short (0.5%)
 
 trading:
   dry_run_cash: 100000        # pretend account size for dry runs with no broker keys

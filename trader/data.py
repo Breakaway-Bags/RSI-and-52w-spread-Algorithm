@@ -45,19 +45,22 @@ def load_yfinance(symbols: list[str], start, end=None) -> dict[str, pd.DataFrame
         import yfinance as yf
     except ImportError as e:  # pragma: no cover
         raise SystemExit("yfinance is not installed: pip install yfinance") from e
-    raw = yf.download(symbols, start=str(start), end=None if end is None else str(end),
-                      auto_adjust=True, group_by="ticker", progress=False, threads=True)
     out = {}
-    for sym in symbols:
-        if isinstance(raw.columns, pd.MultiIndex):
-            if sym not in raw.columns.get_level_values(0):
-                continue
-            df = raw[sym]
-        else:
-            df = raw
-        df = _clean(df)
-        if len(df):
-            out[sym] = df
+    for i in range(0, len(symbols), 100):  # download in batches of 100
+        batch = symbols[i:i + 100]
+        yf_names = {s.replace(".", "-"): s for s in batch}  # Yahoo writes BRK.B as BRK-B
+        raw = yf.download(list(yf_names), start=str(start), end=None if end is None else str(end),
+                          auto_adjust=True, group_by="ticker", progress=False, threads=True)
+        for yf_sym, sym in yf_names.items():
+            if isinstance(raw.columns, pd.MultiIndex):
+                if yf_sym not in raw.columns.get_level_values(0):
+                    continue
+                df = raw[yf_sym]
+            else:
+                df = raw
+            df = _clean(df.dropna(how="all"))
+            if len(df):
+                out[sym] = df
     return out
 
 
@@ -71,22 +74,23 @@ def load_alpaca(symbols: list[str], start, end=None, feed: str = "iex",
         raise SystemExit("ALPACA_API_KEY_ID and ALPACA_API_SECRET_KEY must be set for Alpaca data.")
     s = session or requests.Session()
     headers = {"APCA-API-KEY-ID": key, "APCA-API-SECRET-KEY": secret}
-    params = {"symbols": ",".join(symbols), "timeframe": "1Day", "start": str(start),
-              "adjustment": "all", "feed": feed, "limit": 10000}
-    if end is not None:
-        params["end"] = str(end)
     bars: dict[str, list] = {}
-    while True:
-        r = s.get(ALPACA_DATA_URL, headers=headers, params=params, timeout=30)
-        if r.status_code >= 400:
-            raise RuntimeError(f"Alpaca data error {r.status_code}: {r.text[:300]}")
-        body = r.json()
-        for sym, rows in (body.get("bars") or {}).items():
-            bars.setdefault(sym, []).extend(rows)
-        token = body.get("next_page_token")
-        if not token:
-            break
-        params["page_token"] = token
+    for i in range(0, len(symbols), 100):  # batches of 100 symbols per request
+        params = {"symbols": ",".join(symbols[i:i + 100]), "timeframe": "1Day", "start": str(start),
+                  "adjustment": "all", "feed": feed, "limit": 10000}
+        if end is not None:
+            params["end"] = str(end)
+        while True:
+            r = s.get(ALPACA_DATA_URL, headers=headers, params=params, timeout=60)
+            if r.status_code >= 400:
+                raise RuntimeError(f"Alpaca data error {r.status_code}: {r.text[:300]}")
+            body = r.json()
+            for sym, rows in (body.get("bars") or {}).items():
+                bars.setdefault(sym, []).extend(rows)
+            token = body.get("next_page_token")
+            if not token:
+                break
+            params["page_token"] = token
     out = {}
     for sym, rows in bars.items():
         df = pd.DataFrame(rows).rename(columns={"t": "Date", "o": "Open", "h": "High",

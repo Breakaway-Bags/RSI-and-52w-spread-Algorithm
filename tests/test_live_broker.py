@@ -13,7 +13,7 @@ from trader.portfolio import Order, Position
 
 def make_cfg(tmp_path, watchlist=("AAA", "BBB")):
     return Config(watchlist=list(watchlist), benchmark=None, data={"live_source": "demo"},
-                  strategy=StrategyParams(), risk=RiskParams(max_positions=5), costs=Costs(),
+                  strategy=StrategyParams(), risk=RiskParams(position_size_pct=0.10, max_positions=5), costs=Costs(),
                   starting_cash=100_000, dry_run_cash=100_000, log_dir=str(tmp_path / "logs"))
 
 
@@ -34,6 +34,7 @@ class FakeBroker:
         self._pos = positions or {}
         self.acct = Account(equity, last_equity, equity, equity)
         self._open = set(open_syms)
+        self.shortable = None
         self.sent = []
 
     def account(self):
@@ -44,6 +45,9 @@ class FakeBroker:
 
     def open_order_symbols(self):
         return self._open
+
+    def shortable_symbols(self):
+        return self.shortable
 
     def submit(self, order, coid):
         self.sent.append((order, coid))
@@ -114,16 +118,18 @@ def test_alpaca_broker_reads_account_positions_and_submits():
     s = FakeSession({
         ("GET", "/v2/account"): FakeResp(200, {"equity": "1000", "last_equity": "990", "cash": "400",
                                                "buying_power": "800", "trading_blocked": False}),
-        ("GET", "/v2/positions"): FakeResp(200, [{"symbol": "AAA", "qty": "3", "avg_entry_price": "50"},
-                                                 {"symbol": "SHRT", "qty": "-2", "avg_entry_price": "9"}]),
+        ("GET", "/v2/positions"): FakeResp(200, [
+            {"symbol": "AAA", "qty": "3", "avg_entry_price": "50", "side": "long"},
+            {"symbol": "SHRT", "qty": "-2", "avg_entry_price": "9", "side": "short"}]),
         ("POST", "/v2/orders"): FakeResp(200, {"id": "abc", "status": "accepted"}),
     })
     b = AlpacaBroker("k", "s", live=False, session=s)
     assert b.base == AlpacaBroker.PAPER_URL
     a = b.account()
     assert (a.equity, a.last_equity, a.cash, a.buying_power, a.blocked) == (1000, 990, 400, 800, False)
-    assert set(b.positions()) == {"AAA"}
-    res = b.submit(Order("AAA", "buy", 3, "signal", 50.0), "rsi52w-x")
+    pos = b.positions()
+    assert pos["AAA"].qty == 3 and pos["SHRT"].qty == -2 and pos["SHRT"].is_short
+    res = b.submit(Order("AAA", "open_long", 3, "signal", 50.0), "rsi52w-x")
     assert res == {"status": "submitted", "id": "abc", "broker_status": "accepted"}
     body = s.calls[-1][2]["json"]
     assert body == {"symbol": "AAA", "qty": "3", "side": "buy", "type": "market",
@@ -133,9 +139,38 @@ def test_alpaca_broker_reads_account_positions_and_submits():
 
 def test_alpaca_duplicate_order_is_skipped_not_an_error():
     s = FakeSession({("POST", "/v2/orders"): FakeResp(422, {"message": "client_order_id must be unique"})})
-    res = AlpacaBroker("k", "s", session=s).submit(Order("AAA", "buy", 1, "signal", 1.0), "dup")
+    res = AlpacaBroker("k", "s", session=s).submit(Order("AAA", "open_long", 1, "signal", 1.0), "dup")
     assert res["status"] == "duplicate_skipped"
 
 
 def test_live_url_used_for_live():
     assert AlpacaBroker("k", "s", live=True, session=FakeSession({})).base == AlpacaBroker.LIVE_URL
+
+
+def test_shorts_skipped_when_account_cannot_short(tmp_path):
+    cfg = make_cfg(tmp_path, watchlist=("BBB",))
+    broker = FakeBroker()
+    broker.acct.shorting_enabled = False
+    rep = run_trading(cfg, "paper", broker=broker, prices={"BBB": prices_ending(TODAY, falling=False)},
+                      today=TODAY)
+    assert broker.sent == [] and any("Short selling is off" in m for m in rep["messages"])
+
+
+def test_live_run_opens_short_and_respects_no_leverage(tmp_path):
+    cfg = make_cfg(tmp_path, watchlist=("BBB", "AAA"))
+    # already 100% invested in a non-watchlist stock -> no money for new positions
+    full = FakeBroker(positions={"ZZZ": Position(1000, 100)})
+    run_trading(cfg, "paper", broker=full, prices={"BBB": prices_ending(TODAY, falling=False)}, today=TODAY)
+    assert full.sent == []
+    broker = FakeBroker()
+    run_trading(cfg, "paper", broker=broker, prices={"BBB": prices_ending(TODAY, falling=False)}, today=TODAY)
+    (o, coid), = broker.sent
+    assert (o.symbol, o.action, o.side) == ("BBB", "open_short", "sell") and coid.endswith("open_short")
+
+
+def test_alpaca_shortable_symbols_filter():
+    s = FakeSession({("GET", "/v2/assets"): FakeResp(200, [
+        {"symbol": "A", "shortable": True, "easy_to_borrow": True},
+        {"symbol": "B", "shortable": True, "easy_to_borrow": False},
+        {"symbol": "C", "shortable": False, "easy_to_borrow": False}])})
+    assert AlpacaBroker("k", "s", session=s).shortable_symbols() == {"A"}
